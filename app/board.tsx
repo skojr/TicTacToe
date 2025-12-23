@@ -2,36 +2,50 @@
 
 import React, { useState } from "react";
 import { Square } from "./square";
+import { didWin } from "./didWin";
 
-export function Board() {
-    const [squares, setSquares] = useState<(string | null)[]>(Array(9).fill(null));
+interface BoardProps {
+    rows: number;
+    cols: number
+}
+
+export function Board({rows, cols}: BoardProps): React.JSX.Element {
+    if (rows != cols) {
+        throw Error("rows and cols must be same for board.")
+    }
+
+    const [squares, setSquares] = useState<(string | null)[]>(Array(rows*cols).fill(null));
     const [xIsNext, setXIsNext] = useState<boolean>(true);
 
     function handleClick(index: number): void {
         const copyOfSquares = squares.slice();
-        copyOfSquares[index] = xIsNext ? "X" : "O";
+        const value = xIsNext ? "X" : "O";
+        copyOfSquares[index] = value;
         setSquares(copyOfSquares);
         setXIsNext(!xIsNext);
+
+        if (didWin(rows, cols, index, copyOfSquares)) {
+            alert(`${value} has won!`)
+        }
     }
 
     return (
         <div className="flex flex-col">
-            <div className="flex">
-                <Square value={squares[0]} onSquareClick={() => handleClick(0)} />
-                <Square value={squares[1]} onSquareClick={() => handleClick(1)} />
-                <Square value={squares[2]} onSquareClick={() => handleClick(2)} />
+          {Array.from({ length: rows }, (_, row) => (
+            <div className="flex" key={row}>
+              {Array.from({ length: cols }, (_, col) => {
+                const index = row * cols + col; // map (row, col) → index in squares
+                return (
+                  <Square
+                    key={index}
+                    value={squares[index]}
+                    onSquareClick={() => handleClick(index)}
+                  />
+                );
+              })}
             </div>
-            <div className="flex">
-                <Square value={squares[3]} onSquareClick={() => handleClick(3)} />
-                <Square value={squares[4]} onSquareClick={() => handleClick(4)} />
-                <Square value={squares[5]} onSquareClick={() => handleClick(5)} />
-            </div>
-            <div className="flex">
-                <Square value={squares[6]} onSquareClick={() => handleClick(6)} />
-                <Square value={squares[7]} onSquareClick={() => handleClick(7)} />
-                <Square value={squares[8]} onSquareClick={() => handleClick(8)} />
-            </div>
+          ))}
         </div>
-    );
+      );
 }
 
