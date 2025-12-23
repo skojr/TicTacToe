@@ -47,12 +47,12 @@ export function didWin(rows: number, cols: number, index: number, squares: Array
     // Create new grid
     const grid = Array.from({length: rows}, () => Array(cols).fill(null));
     const target_row = index % rows;
-    const target_col = Math.floor(index / rows);
+    const target_col = Math.floor(index / cols);
     const target = squares[index];
     
     for (let i = 0; i < rows * cols; i++) {
         const row = i % rows;
-        const col = Math.floor(i / rows);
+        const col = Math.floor(i / cols);
         grid[row][col] = squares[i];
     }
 
@@ -88,26 +88,36 @@ export function didWin(rows: number, cols: number, index: number, squares: Array
     }
 
     // Determine if elemnents in col match
-    function elementsMatchInDiagonal(): boolean {
-        var firstEqualCount = 0;
-        var secondEqualCount = 0;
-        
-        for (let i = 0; i < rows; i++) {
-            if (grid[i][i] == target) {
-                firstEqualCount++;
-            }
+    function elementsMatchInDiagonal(row: number, col: number): boolean {
+        // Not on any diagonal
+        if (row !== col && row + col !== cols - 1) {
+          return false;
         }
-
-        for (let i = 0; i < rows; i++) {
-            if (grid[rows-i-1][i] == target) {
-                secondEqualCount++
+      
+        // Main diagonal (top-left → bottom-right)
+        if (row === col) {
+          for (let i = 0; i < cols; i++) {
+            if (grid[i][i] !== target) {
+              return false;
             }
+          }
+          return true;
         }
-        
-        return (checkEqualsCount(firstEqualCount, Math.min(rows, cols)) || checkEqualsCount(secondEqualCount, Math.min(rows, cols)));
-    }
+      
+        // Anti-diagonal (top-right → bottom-left)
+        if (row + col === cols - 1) {
+          for (let i = 0; i < cols; i++) {
+            if (grid[i][cols - 1 - i] !== target) {
+              return false;
+            }
+          }
+          return true;
+        }
+      
+        return false;
+      }
 
-    if (elementsMatchInCol() || elementsMatchInRow() || elementsMatchInDiagonal()) {
+    if (elementsMatchInCol() || elementsMatchInRow() || elementsMatchInDiagonal(target_row, target_col)) {
         return true;
     }    
 
